@@ -1,0 +1,117 @@
+{{define "content"}}
+<div class="overview-grid">
+    <section class="panel">
+        <h2 class="section-title">Jobs</h2>
+        <div class="stat-grid">
+            <div class="stat"><span class="stat-label">Total</span><span class="stat-value">{{.Stats.TotalJobs}}</span></div>
+            <div class="stat"><span class="stat-label">Pending</span><span class="stat-value">{{.Stats.Pending}}</span></div>
+            <div class="stat"><span class="stat-label">Running</span><span class="stat-value">{{.Stats.Running}}</span></div>
+            <div class="stat"><span class="stat-label">Completed</span><span class="stat-value">{{.Stats.Completed}}</span></div>
+            <div class="stat"><span class="stat-label">Failed</span><span class="stat-value stat-value-error">{{.Stats.Failed}}</span></div>
+            <div class="stat"><span class="stat-label">Retrying</span><span class="stat-value stat-value-warn">{{.Stats.Retrying}}</span></div>
+        </div>
+    </section>
+
+    <section class="panel">
+        <h2 class="section-title">Workers</h2>
+        <div class="stat-grid">
+            <div class="stat"><span class="stat-label">Online</span><span class="stat-value">{{.Stats.OnlineWorkers}}</span></div>
+            <div class="stat"><span class="stat-label">Busy</span><span class="stat-value">{{.Stats.BusyWorkers}}</span></div>
+            <div class="stat"><span class="stat-label">Offline</span><span class="stat-value">{{.Stats.OfflineWorkers}}</span></div>
+        </div>
+        <p class="panel-hint">Queue depth: <strong class="mono">{{.Stats.QueueDepth}}</strong></p>
+    </section>
+
+    <section class="panel">
+        <h2 class="section-title">Execution</h2>
+        <div class="stat-grid">
+            <div class="stat"><span class="stat-label">Avg duration</span><span class="stat-value mono">{{if .Stats.AvgExecutionDuration}}{{formatDuration .Stats.AvgExecutionDuration}}{{else}}—{{end}}</span></div>
+            <div class="stat"><span class="stat-label">Total</span><span class="stat-value">{{.Stats.TotalJobs}}</span></div>
+        </div>
+    </section>
+</div>
+
+<section class="panel">
+    <h2 class="section-title">Queues</h2>
+    {{if .Stats.Queues}}
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Queue</th>
+                <th class="num">Pending</th>
+                <th class="num">Running</th>
+                <th class="num">Completed</th>
+                <th class="num">Failed</th>
+            </tr>
+        </thead>
+        <tbody>
+            {{range .Stats.Queues}}
+            <tr>
+                <td><a href="/queues" class="job-link mono">{{.Queue}}</a></td>
+                <td class="num">{{.Pending}}</td>
+                <td class="num">{{.Running}}</td>
+                <td class="num">{{.Completed}}</td>
+                <td class="num">{{if gt .Failed 0}}<span class="text-error">{{.Failed}}</span>{{else}}{{.Failed}}{{end}}</td>
+            </tr>
+            {{end}}
+        </tbody>
+    </table>
+    {{else}}
+    <p class="empty">No queue activity yet.</p>
+    {{end}}
+</section>
+
+<div class="two-col">
+    <section class="panel">
+        <h2 class="section-title">Recent Jobs</h2>
+        {{if .Stats.RecentJobs}}
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Status</th>
+                    <th>Job</th>
+                    <th>Queue</th>
+                    <th class="num">Duration</th>
+                </tr>
+            </thead>
+            <tbody>
+                {{range .Stats.RecentJobs}}
+                <tr>
+                    <td><span class="status status-{{.Status}}"><span class="status-dot"></span>{{statusLabel .Status}}</span></td>
+                    <td><a href="/jobs/{{.ID}}" class="job-link mono">#{{.ID}}</a> <span class="muted">{{.JobType}}</span></td>
+                    <td class="mono">{{.QueueName}}</td>
+                    <td class="num">{{formatDuration .Duration}}</td>
+                </tr>
+                {{end}}
+            </tbody>
+        </table>
+        {{else}}
+        <p class="empty">No jobs yet. <a href="/jobs/create">Create one</a>.</p>
+        {{end}}
+    </section>
+
+    <section class="panel">
+        <h2 class="section-title">Recent Failures</h2>
+        {{if .Stats.RecentFailures}}
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Job</th>
+                    <th>Error</th>
+                </tr>
+            </thead>
+            <tbody>
+                {{range .Stats.RecentFailures}}
+                <tr>
+                    <td><a href="/jobs/{{.ID}}" class="job-link mono">#{{.ID}}</a> <span class="muted">{{.JobType}}</span></td>
+                    <td class="text-error truncate">{{.ErrorMessage}}</td>
+                </tr>
+                {{end}}
+            </tbody>
+        </table>
+        {{else}}
+        <p class="empty">No failures.</p>
+        {{end}}
+    </section>
+</div>
+{{end}}

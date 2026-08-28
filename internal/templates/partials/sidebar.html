@@ -1,0 +1,15 @@
+<nav class="sidebar">
+    <div class="sidebar-brand">
+        <span class="brand-mark"></span>
+        <span class="brand-name">Job Queue</span>
+    </div>
+    <ul class="nav">
+        <li><a href="/" class="{{if eq .Active "dashboard"}}active{{end}}">Dashboard</a></li>
+        <li><a href="/jobs" class="{{if eq .Active "jobs"}}active{{end}}">Jobs</a></li>
+        <li><a href="/queues" class="{{if eq .Active "queues"}}active{{end}}">Queues</a></li>
+        <li><a href="/workers" class="{{if eq .Active "workers"}}active{{end}}">Workers</a></li>
+    </ul>
+    <div class="sidebar-footer">
+        <span class="muted">v0.1.0</span>
+    </div>
+</nav>

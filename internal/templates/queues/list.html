@@ -1,0 +1,37 @@
+{{define "content"}}
+<section class="panel">
+    <h2 class="section-title">Queue Overview</h2>
+    {{if .Queues}}
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Queue</th>
+                <th class="num">Pending</th>
+                <th class="num">Running</th>
+                <th class="num">Completed</th>
+                <th class="num">Failed</th>
+                <th class="num">Retrying</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            {{range .Queues}}
+            <tr>
+                <td class="mono"><strong>{{.Queue}}</strong></td>
+                <td class="num">{{.Pending}}</td>
+                <td class="num">{{.Running}}</td>
+                <td class="num">{{.Completed}}</td>
+                <td class="num">{{if gt .Failed 0}}<span class="text-error">{{.Failed}}</span>{{else}}{{.Failed}}{{end}}</td>
+                <td class="num">{{if gt .Retrying 0}}<span class="text-warn">{{.Retrying}}</span>{{else}}{{.Retrying}}{{end}}</td>
+                <td class="cell-action"><a class="btn btn-sm" href="/jobs?queue={{.Queue}}">View jobs</a></td>
+            </tr>
+            {{end}}
+        </tbody>
+    </table>
+    {{else}}
+    <div class="empty-block">
+        <p class="empty">No queues with jobs yet. <a href="/jobs/create">Create a job</a> to get started.</p>
+    </div>
+    {{end}}
+</section>
+{{end}}

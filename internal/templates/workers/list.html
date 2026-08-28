@@ -1,0 +1,42 @@
+{{define "content"}}
+<section class="panel">
+    {{if .Workers}}
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Worker</th>
+                <th>Status</th>
+                <th>Host</th>
+                <th>Current Job</th>
+                <th class="num">Processed</th>
+                <th class="num">Failed</th>
+                <th>Last Heartbeat</th>
+                <th>Started</th>
+            </tr>
+        </thead>
+        <tbody>
+            {{range .Workers}}
+            <tr>
+                <td><a href="/workers/{{.ID}}" class="job-link mono">{{.ID}}</a></td>
+                <td>
+                    <span class="status status-worker status-worker-{{.Status}}">
+                        <span class="status-dot"></span>{{.Status}}
+                    </span>
+                </td>
+                <td class="mono">{{.Hostname}}</td>
+                <td class="mono">{{if .CurrentJobID}}<a href="/jobs/{{.CurrentJobID}}">#{{.CurrentJobID}}</a>{{else}}<span class="muted">—</span>{{end}}</td>
+                <td class="num">{{.JobsProcessed}}</td>
+                <td class="num">{{if gt .JobsFailed 0}}<span class="text-error">{{.JobsFailed}}</span>{{else}}{{.JobsFailed}}{{end}}</td>
+                <td title="{{formatTime .LastHeartbeat}}">{{formatTimeAgo .LastHeartbeat}}</td>
+                <td title="{{formatTime .StartedAt}}">{{formatTimeAgo .StartedAt}}</td>
+            </tr>
+            {{end}}
+        </tbody>
+    </table>
+    {{else}}
+    <div class="empty-block">
+        <p class="empty">No workers have registered yet. Start the server with workers to see them here.</p>
+    </div>
+    {{end}}
+</section>
+{{end}}

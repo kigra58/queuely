@@ -1,0 +1,55 @@
+{{define "content"}}
+<form class="create-form" method="post" action="/jobs">
+    {{if .FormError}}
+    <div class="alert alert-error">{{.FormError}}</div>
+    {{end}}
+
+    <div class="field">
+        <label for="job-type">Job Type</label>
+        <select id="job-type" name="type" required>
+            <option value="">Select a type…</option>
+            {{range .JobTypes}}
+            <option value="{{.Type}}" {{if eq .Type $.Form.Type}}selected{{end}}>{{.Type}}</option>
+            {{end}}
+        </select>
+        {{if .SelectedKind}}
+        <p class="field-hint">{{.SelectedKind.Description}}</p>
+        {{end}}
+    </div>
+
+    <div class="field">
+        <label for="queue">Queue</label>
+        <select id="queue" name="queue" required>
+            {{range .Queues}}
+            <option value="{{.}}" {{if eq . $.Form.Queue}}selected{{end}}>{{.}}</option>
+            {{end}}
+        </select>
+    </div>
+
+    <div class="field-row">
+        <div class="field">
+            <label for="priority">Priority</label>
+            <input id="priority" type="number" name="priority" min="0" max="1000" value="{{.Form.Priority}}">
+        </div>
+        <div class="field">
+            <label for="max-attempts">Max Attempts</label>
+            <input id="max-attempts" type="number" name="max_attempts" min="1" max="20" value="{{.Form.MaxAttempts}}">
+        </div>
+        <div class="field">
+            <label for="scheduled-at">Scheduled At</label>
+            <input id="scheduled-at" type="datetime-local" name="scheduled_at" value="{{.Form.ScheduledAt}}">
+        </div>
+    </div>
+
+    <div class="field">
+        <label for="payload">Payload (JSON)</label>
+        <textarea id="payload" name="payload" rows="8" class="code-editor" spellcheck="false">{{.Form.Payload}}</textarea>
+        <p class="field-hint">JSON object describing the job's input. Must be valid JSON.</p>
+    </div>
+
+    <div class="form-actions">
+        <a class="btn" href="/jobs">Cancel</a>
+        <button class="btn btn-primary" type="submit">Create Job</button>
+    </div>
+</form>
+{{end}}

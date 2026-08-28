@@ -1,0 +1,56 @@
+{{define "content"}}
+<div class="toolbar">
+    <form class="filters" data-on-submit="@get('/jobs')" data-loading-class="is-loading">
+        <input type="search" name="search" value="{{.Filters.Search}}" placeholder="Search payload…" aria-label="Search">
+        <select name="status" aria-label="Status filter">
+            <option value="">All statuses</option>
+            {{range .AllStatuses}}
+            <option value="{{.}}" {{if eq (printf "%s" .) $.Filters.Status}}selected{{end}}>{{statusLabel .}}</option>
+            {{end}}
+        </select>
+        <select name="queue" aria-label="Queue filter">
+            <option value="">All queues</option>
+            {{range .Queues}}
+            <option value="{{.}}" {{if eq . $.Filters.Queue}}selected{{end}}>{{.}}</option>
+            {{end}}
+        </select>
+        <select name="type" aria-label="Job type filter">
+            <option value="">All types</option>
+            {{range .JobTypes}}
+            <option value="{{.}}" {{if eq . $.Filters.Type}}selected{{end}}>{{.}}</option>
+            {{end}}
+        </select>
+        <button class="btn" type="submit">Filter</button>
+    </form>
+    <a class="btn btn-primary" href="/jobs/create">Create Job</a>
+</div>
+
+<section class="panel">
+    <table class="table jobs-table">
+        <thead>
+            <tr>
+                <th>Status</th>
+                <th>Job</th>
+                <th>Queue</th>
+                <th class="num">Priority</th>
+                <th class="num">Attempts</th>
+                <th>Worker</th>
+                <th>Created</th>
+                <th class="num">Duration</th>
+            </tr>
+        </thead>
+        <tbody id="jobs-tbody">
+            {{range .Jobs}}
+            {{template "job_row.html" .}}
+            {{end}}
+        </tbody>
+    </table>
+    {{if not .Jobs}}
+    <div class="empty-block">
+        <p class="empty">No jobs match the current filters.</p>
+    </div>
+    {{end}}
+</section>
+
+{{template "pagination" .}}
+{{end}}

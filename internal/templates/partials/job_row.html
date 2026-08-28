@@ -1,0 +1,21 @@
+{{define "job_row.html"}}
+<tr class="job-row">
+    <td class="cell-status" data-label="Status">
+        <span class="status status-{{.Status}}"><span class="status-dot"></span>{{statusLabel .Status}}</span>
+    </td>
+    <td class="cell-job" data-label="Job">
+        <a href="/jobs/{{.ID}}" class="job-link">
+            <span class="mono">#{{.ID}}</span>
+            <span class="job-type">{{.JobType}}</span>
+        </a>
+    </td>
+    <td class="mono cell-queue" data-label="Queue">{{.QueueName}}</td>
+    <td class="cell-priority" data-label="Priority">
+        {{if le .Priority 0}}<span class="muted">—</span>{{else}}{{.Priority}}{{end}}
+    </td>
+    <td class="cell-attempts" data-label="Attempts">{{.Attempts}}/{{.MaxAttempts}}</td>
+    <td class="mono cell-worker" data-label="Worker">{{if .WorkerID}}{{deref .WorkerID}}{{else}}<span class="muted">—</span>{{end}}</td>
+    <td class="cell-created" data-label="Created" title="{{formatTime .CreatedAt}}">{{formatTimeAgo .CreatedAt}}</td>
+    <td class="cell-duration" data-label="Duration">{{formatDuration .Duration}}</td>
+</tr>
+{{end}}

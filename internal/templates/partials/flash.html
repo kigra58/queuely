@@ -1,0 +1,5 @@
+{{if and .Flash .Flash.Message}}
+<div class="flash flash-{{.Flash.Type}}" data-on-load="$flash.dismiss" data-flash="{{.Flash.Type}}">
+    <span>{{.Flash.Message}}</span>
+</div>
+{{end}}

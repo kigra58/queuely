@@ -1,0 +1,11 @@
+<header class="topbar">
+    <div>
+        <h1 class="page-title">{{.Title}}</h1>
+        <p class="page-subtitle">{{.Subtitle}}</p>
+    </div>
+    <div class="topbar-actions">
+        {{if .ShowCreate}}
+        <a class="btn btn-primary" href="/jobs/create">Create Job</a>
+        {{end}}
+    </div>
+</header>

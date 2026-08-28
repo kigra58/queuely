@@ -1,0 +1,61 @@
+{{define "content"}}
+<nav class="breadcrumb">
+    <a href="/workers">Workers</a>
+    <span class="sep">/</span>
+    <span class="mono">{{.Worker.ID}}</span>
+</nav>
+
+<div class="detail-actions">
+    <span class="status status-worker status-worker-{{.Worker.Status}}">
+        <span class="status-dot"></span>{{.Worker.Status}}
+    </span>
+</div>
+
+<div class="detail-grid">
+    <section class="panel">
+        <h2 class="section-title">Overview</h2>
+        <dl class="kv">
+            <dt>Worker</dt><dd class="mono">{{.Worker.ID}}</dd>
+            <dt>Hostname</dt><dd class="mono">{{.Worker.Hostname}}</dd>
+            <dt>Status</dt><dd>{{.Worker.Status}}</dd>
+            <dt>Started</dt><dd>{{formatTime .Worker.StartedAt}}</dd>
+            <dt>Last Heartbeat</dt><dd>{{formatTime .Worker.LastHeartbeat}}</dd>
+            <dt>Current Job</dt><dd class="mono">{{if .Worker.CurrentJobID}}<a href="/jobs/{{.Worker.CurrentJobID}}">#{{.Worker.CurrentJobID}}</a>{{else}}<span class="muted">—</span>{{end}}</dd>
+            <dt>Jobs Processed</dt><dd class="num">{{.Worker.JobsProcessed}}</dd>
+            <dt>Jobs Failed</dt><dd class="num">{{if gt .Worker.JobsFailed 0}}<span class="text-error">{{.Worker.JobsFailed}}</span>{{else}}{{.Worker.JobsFailed}}{{end}}</dd>
+        </dl>
+    </section>
+</div>
+
+<section class="panel">
+    <h2 class="section-title">Recent Jobs</h2>
+    {{if .Jobs}}
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Job</th>
+                <th>Status</th>
+                <th>Type</th>
+                <th>Queue</th>
+                <th>Attempts</th>
+                <th>Created</th>
+            </tr>
+        </thead>
+        <tbody>
+            {{range .Jobs}}
+            <tr>
+                <td><a href="/jobs/{{.ID}}" class="job-link mono">#{{.ID}}</a></td>
+                <td><span class="status status-{{.Status}}"><span class="status-dot"></span>{{statusLabel .Status}}</span></td>
+                <td class="mono">{{.JobType}}</td>
+                <td class="mono">{{.QueueName}}</td>
+                <td class="num">{{.Attempts}}/{{.MaxAttempts}}</td>
+                <td title="{{formatTime .CreatedAt}}">{{formatTimeAgo .CreatedAt}}</td>
+            </tr>
+            {{end}}
+        </tbody>
+    </table>
+    {{else}}
+    <p class="empty">This worker has not processed any jobs yet.</p>
+    {{end}}
+</section>
+{{end}}

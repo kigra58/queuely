@@ -1,0 +1,83 @@
+{{define "content"}}
+<nav class="breadcrumb">
+    <a href="/jobs">Jobs</a>
+    <span class="sep">/</span>
+    <span class="mono">#{{.Job.ID}}</span>
+</nav>
+
+<div class="detail-actions">
+    <span class="status status-{{.Job.Status}}"><span class="status-dot"></span>{{statusLabel .Job.Status}}</span>
+    {{if eq .Job.Status "failed"}}
+    <form method="post" action="/jobs/{{.Job.ID}}/retry" class="inline-form">
+        <button class="btn" type="submit">Retry</button>
+    </form>
+    {{end}}
+    {{if or (eq .Job.Status "pending") (eq .Job.Status "retrying")}}
+    <form method="post" action="/jobs/{{.Job.ID}}/cancel" class="inline-form">
+        <button class="btn btn-danger" type="submit">Cancel</button>
+    </form>
+    {{end}}
+</div>
+
+<div class="detail-grid">
+    <section class="panel">
+        <h2 class="section-title">Overview</h2>
+        <dl class="kv">
+            <dt>Job ID</dt><dd class="mono">#{{.Job.ID}}</dd>
+            <dt>Type</dt><dd class="mono">{{.Job.JobType}}</dd>
+            <dt>Queue</dt><dd class="mono">{{.Job.QueueName}}</dd>
+            <dt>Status</dt><dd>{{statusLabel .Job.Status}}</dd>
+            <dt>Priority</dt><dd>{{.Job.Priority}}</dd>
+            <dt>Attempts</dt><dd class="mono">{{.Job.Attempts}} / {{.Job.MaxAttempts}}</dd>
+            <dt>Created</dt><dd>{{formatTime .Job.CreatedAt}}</dd>
+            <dt>Scheduled</dt><dd>{{if .Job.ScheduledAt}}{{formatTime .Job.ScheduledAt}}{{else}}<span class="muted">immediate</span>{{end}}</dd>
+            <dt>Started</dt><dd>{{if .Job.StartedAt}}{{formatTime .Job.StartedAt}}{{else}}<span class="muted">—</span>{{end}}</dd>
+            <dt>Completed</dt><dd>{{if .Job.CompletedAt}}{{formatTime .Job.CompletedAt}}{{else}}<span class="muted">—</span>{{end}}</dd>
+            <dt>Worker</dt><dd class="mono">{{if .Job.WorkerID}}{{deref .Job.WorkerID}}{{else}}<span class="muted">—</span>{{end}}</dd>
+        </dl>
+    </section>
+
+    <section class="panel">
+        <h2 class="section-title">Payload</h2>
+        <pre class="code-block"><code>{{.Job.Payload}}</code></pre>
+        {{if .Job.ErrorMessage}}
+        <h2 class="section-title">Last Error</h2>
+        <pre class="code-block code-error"><code>{{.Job.ErrorMessage}}</code></pre>
+        {{end}}
+    </section>
+</div>
+
+<section class="panel">
+    <h2 class="section-title">Execution History</h2>
+    {{if .Attempts}}
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Attempt</th>
+                <th>Worker</th>
+                <th>Started</th>
+                <th>Completed</th>
+                <th class="num">Duration</th>
+                <th>Status</th>
+                <th>Error</th>
+            </tr>
+        </thead>
+        <tbody>
+            {{range .Attempts}}
+            <tr>
+                <td class="mono">#{{.AttemptNumber}}</td>
+                <td class="mono">{{.WorkerID}}</td>
+                <td>{{formatTime .StartedAt}}</td>
+                <td>{{formatTime .CompletedAt}}</td>
+                <td class="num mono">{{if .DurationMs}}{{.DurationMs}}ms{{else}}<span class="muted">—</span>{{end}}</td>
+                <td><span class="status status-{{.Status}}"><span class="status-dot"></span>{{.Status}}</span></td>
+                <td class="text-error">{{if .ErrorMessage}}{{.ErrorMessage}}{{else}}<span class="muted">—</span>{{end}}</td>
+            </tr>
+            {{end}}
+        </tbody>
+    </table>
+    {{else}}
+    <p class="empty">No attempts recorded. This job has not been picked up by a worker yet.</p>
+    {{end}}
+</section>
+{{end}}

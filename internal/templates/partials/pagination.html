@@ -1,0 +1,16 @@
+{{define "pagination"}}
+{{if gt .Pagination.TotalPages 1}}
+<nav class="pagination">
+    <span class="pagination-info">{{.Pagination.Offset}}-{{.Pagination.EndOfPage}} of {{.Pagination.TotalItems}} jobs</span>
+    <div class="pagination-actions">
+        {{if gt .Pagination.Current 1}}
+        <a class="btn" href="?{{.Pagination.Query}}page={{sub .Pagination.Current 1}}">Prev</a>
+        {{end}}
+        <span class="pagination-page">Page {{.Pagination.Current}} / {{.Pagination.TotalPages}}</span>
+        {{if lt .Pagination.Current .Pagination.TotalPages}}
+        <a class="btn" href="?{{.Pagination.Query}}page={{add .Pagination.Current 1}}">Next</a>
+        {{end}}
+    </div>
+</nav>
+{{end}}
+{{end}}
